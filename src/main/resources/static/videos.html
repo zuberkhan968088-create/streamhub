@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StreamHub</title>
+
+    <style>
+
+        body{
+            margin:0;
+            background:#0f0f0f;
+            color:white;
+            font-family:Arial;
+        }
+
+        .header{
+            background:#202020;
+            padding:15px;
+            display:flex;
+            justify-content:space-between;
+        }
+
+        .logo{
+            font-size:30px;
+            font-weight:bold;
+        }
+
+        .search{
+            width:400px;
+            padding:10px;
+        }
+
+        .container{
+            display:flex;
+        }
+
+        .sidebar{
+            width:200px;
+            background:#181818;
+            height:100vh;
+            padding:15px;
+        }
+
+        .main{
+            flex:1;
+            padding:20px;
+        }
+
+        .video-card{
+            background:#202020;
+            margin-bottom:15px;
+            padding:15px;
+            border-radius:10px;
+        }
+
+        button{
+            padding:10px;
+            cursor:pointer;
+            border:none;
+            background:red;
+            color:white;
+            border-radius:5px;
+        }
+
+        video{
+            width:100%;
+            max-width:900px;
+            margin-bottom:20px;
+        }
+
+        .title{
+            font-size:20px;
+            font-weight:bold;
+            margin-bottom:10px;
+        }
+
+        .description{
+            color:#cccccc;
+            margin-bottom:10px;
+        }
+
+        .views{
+            color:#aaaaaa;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+    <div class="logo">
+        StreamHub
+    </div>
+
+    <input
+            class="search"
+            placeholder="Search videos">
+
+</div>
+
+<div class="container">
+
+    <div class="sidebar">
+
+        <h3>Home</h3>
+
+        <h3>Trending</h3>
+
+        <h3>Movies</h3>
+
+        <h3>Subscriptions</h3>
+
+    </div>
+
+    <div class="main">
+
+        <video
+                id="player"
+                controls>
+        </video>
+
+        <div id="videoList"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+fetch('/videos/db')
+
+.then(response => response.json())
+
+.then(videos => {
+
+    let container =
+        document.getElementById("videoList");
+
+    container.innerHTML = "";
+
+    videos.reverse().forEach(video => {
+
+        let card =
+            document.createElement("div");
+
+        card.className =
+            "video-card";
+
+        card.innerHTML =
+
+        `
+        <div class="title">
+            ${video.title || "Untitled Video"}
+        </div>
+
+        <div class="description">
+            ${video.description || ""}
+        </div>
+
+        <div class="views">
+            Views: ${video.views}
+        </div>
+
+        <br>
+
+        <button onclick="
+        document.getElementById('player').src=
+        '/videos/watch/' + encodeURIComponent('${video.filename}')
+        ">
+        Play Video
+        </button>
+        `;
+
+        container.appendChild(card);
+    });
+
+});
+
+</script>
+
+</body>
+</html>
