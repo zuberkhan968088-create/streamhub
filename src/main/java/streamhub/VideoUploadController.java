@@ -165,4 +165,25 @@ public ResponseEntity<String> likeVideo(
 
     return ResponseEntity.ok("Liked");
 }
+@PostMapping("/view/{id}")
+public ResponseEntity<String> addView(
+        @PathVariable Long id) {
+
+    Video video =
+            videoRepository
+                    .findById(id)
+                    .orElse(null);
+
+    if (video == null) {
+        return ResponseEntity.ok("Video Not Found");
+    }
+
+    video.setViews(
+            video.getViews() + 1
+    );
+
+    videoRepository.save(video);
+
+    return ResponseEntity.ok("View Added");
+}
 }

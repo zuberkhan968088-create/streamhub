@@ -66,8 +66,8 @@
         }
 
         .description{
-            color:#cccccc;
             margin-top:10px;
+            color:#cccccc;
         }
 
         .views{
@@ -79,6 +79,19 @@
             color:#ff8080;
             margin-top:10px;
             font-weight:bold;
+        }
+
+        .comments{
+            background:#111;
+            padding:10px;
+            margin-top:10px;
+            border-radius:5px;
+        }
+
+        .comment-input{
+            margin-top:10px;
+            padding:8px;
+            width:300px;
         }
 
         button{
@@ -154,6 +167,34 @@ function likeVideo(id){
 
 }
 
+function addComment(videoId){
+
+    let text =
+        document.getElementById(
+            'comment-' + videoId
+        ).value;
+
+    if(text.trim() === ""){
+        return;
+    }
+
+    fetch(
+        '/comments/add?videoId='
+        + videoId
+        + '&text='
+        + encodeURIComponent(text),
+        {
+            method:'POST'
+        }
+    )
+    .then(() => {
+
+        loadVideos('/videos/db');
+
+    });
+
+}
+
 function loadVideos(url){
 
     fetch(url)
@@ -178,28 +219,32 @@ function loadVideos(url){
             let thumbnailUrl = "";
 
             if(video.thumbnail){
+
                 thumbnailUrl =
-                "/videos/thumbnail/" +
-                encodeURIComponent(video.thumbnail);
+                    "/videos/thumbnail/" +
+                    encodeURIComponent(
+                        video.thumbnail
+                    );
             }
 
             card.innerHTML =
 
             `
             ${video.thumbnail ?
+
             `<img
                 class="thumbnail"
                 src="${thumbnailUrl}">
             `
-            : ""
-            }
+
+            : ""}
 
             <div class="title">
-                ${video.title || "Untitled Video"}
+                ${video.title}
             </div>
 
             <div class="description">
-                ${video.description || ""}
+                ${video.description}
             </div>
 
             <div class="views">
@@ -207,25 +252,87 @@ function loadVideos(url){
             </div>
 
             <div class="likes">
-                 Likes: ${video.likes}
+                Likes: ${video.likes}
             </div>
 
             <button onclick="
-            document.getElementById('player').src=
+            fetch('/videos/view/' +
+            ${video.id},
+            {method:'POST'});
+
+            document.getElementById(
+            'player').src=
             '/videos/watch/' +
-            encodeURIComponent('${video.filename}')
+            encodeURIComponent(
+            '${video.filename}'
+            );
             ">
-             Play Video
+            Play Video
             </button>
 
             <button onclick="
             likeVideo(${video.id})
             ">
-             Like
+            Like
             </button>
+
+            <br>
+
+            <input
+                class="comment-input"
+                id="comment-${video.id}"
+                placeholder="Write Comment">
+
+            <button onclick="
+            addComment(${video.id})
+            ">
+            Post Comment
+            </button>
+
+            <div
+                class="comments"
+                id="comments-${video.id}">
+                Loading comments...
+            </div>
+
             `;
 
             container.appendChild(card);
+
+            fetch(
+                '/comments/' +
+                video.id
+            )
+
+            .then(response =>
+                response.json())
+
+            .then(comments => {
+
+                let html =
+                    "<h4>Comments</h4>";
+
+                comments.forEach(comment => {
+
+                    html +=
+                    "<p>" +
+                    comment.commentText +
+                    "</p>";
+
+                });
+
+                let section =
+                    document.getElementById(
+                    "comments-" +
+                    video.id
+                    );
+
+                if(section){
+                    section.innerHTML =
+                        html;
+                }
+
+            });
 
         });
 
@@ -237,19 +344,30 @@ loadVideos('/videos/db');
 
 document
 .getElementById("searchBox")
-.addEventListener("keyup", function(){
+.addEventListener(
+"keyup",
+function(){
 
-    let keyword = this.value;
+    let keyword =
+        this.value;
 
-    if(keyword.trim() === ""){
+    if(keyword.trim()
+        === ""){
 
-        loadVideos('/videos/db');
+        loadVideos(
+        '/videos/db');
+
         return;
     }
 
     loadVideos(
+
         '/videos/search?keyword=' +
-        encodeURIComponent(keyword)
+
+        encodeURIComponent(
+            keyword
+        )
+
     );
 
 });

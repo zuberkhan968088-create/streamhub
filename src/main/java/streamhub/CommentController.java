@@ -17,7 +17,7 @@ public class CommentController {
         this.commentRepository = commentRepository;
     }
 
-    @GetMapping("/add")
+    @PostMapping("/add")
     public ResponseEntity<String> addComment(
 
             @RequestParam Long videoId,
