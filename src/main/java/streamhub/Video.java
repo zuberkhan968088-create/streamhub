@@ -41,13 +41,20 @@ public class Video {
     public LocalDateTime getUploadDate() {
         return uploadDate;
     }
+    private Long likes = 0L;
     private Long views = 0L;
-    
+    private String thumbnail;
 private String description;
 public String getDescription() {
     return description;
 }
+public Long getLikes() {
+    return likes;
+}
 
+public void setLikes(Long likes) {
+    this.likes = likes;
+}
 public void setDescription(String description) {
     this.description = description;
 }
@@ -58,5 +65,12 @@ public Long getViews() {
 
 public void setViews(Long views) {
     this.views = views;
+}
+public String getThumbnail() {
+    return thumbnail;
+}
+
+public void setThumbnail(String thumbnail) {
+    this.thumbnail = thumbnail;
 }
 }

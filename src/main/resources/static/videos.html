@@ -47,17 +47,48 @@
 
         .video-card{
             background:#202020;
-            margin-bottom:15px;
+            margin-bottom:20px;
             padding:15px;
             border-radius:10px;
         }
 
+        .thumbnail{
+            width:350px;
+            height:200px;
+            object-fit:cover;
+            border-radius:10px;
+            margin-bottom:10px;
+        }
+
+        .title{
+            font-size:22px;
+            font-weight:bold;
+        }
+
+        .description{
+            color:#cccccc;
+            margin-top:10px;
+        }
+
+        .views{
+            color:#aaaaaa;
+            margin-top:10px;
+        }
+
+        .likes{
+            color:#ff8080;
+            margin-top:10px;
+            font-weight:bold;
+        }
+
         button{
             padding:10px;
-            cursor:pointer;
-            border:none;
+            margin-top:10px;
+            margin-right:10px;
             background:red;
             color:white;
+            border:none;
+            cursor:pointer;
             border-radius:5px;
         }
 
@@ -65,21 +96,6 @@
             width:100%;
             max-width:900px;
             margin-bottom:20px;
-        }
-
-        .title{
-            font-size:20px;
-            font-weight:bold;
-            margin-bottom:10px;
-        }
-
-        .description{
-            color:#cccccc;
-            margin-bottom:10px;
-        }
-
-        .views{
-            color:#aaaaaa;
         }
 
     </style>
@@ -95,6 +111,7 @@
     </div>
 
     <input
+            id="searchBox"
             class="search"
             placeholder="Search videos">
 
@@ -105,11 +122,8 @@
     <div class="sidebar">
 
         <h3>Home</h3>
-
         <h3>Trending</h3>
-
         <h3>Movies</h3>
-
         <h3>Subscriptions</h3>
 
     </div>
@@ -129,52 +143,114 @@
 
 <script>
 
-fetch('/videos/db')
+function likeVideo(id){
 
-.then(response => response.json())
-
-.then(videos => {
-
-    let container =
-        document.getElementById("videoList");
-
-    container.innerHTML = "";
-
-    videos.reverse().forEach(video => {
-
-        let card =
-            document.createElement("div");
-
-        card.className =
-            "video-card";
-
-        card.innerHTML =
-
-        `
-        <div class="title">
-            ${video.title || "Untitled Video"}
-        </div>
-
-        <div class="description">
-            ${video.description || ""}
-        </div>
-
-        <div class="views">
-            Views: ${video.views}
-        </div>
-
-        <br>
-
-        <button onclick="
-        document.getElementById('player').src=
-        '/videos/watch/' + encodeURIComponent('${video.filename}')
-        ">
-        Play Video
-        </button>
-        `;
-
-        container.appendChild(card);
+    fetch('/videos/like/' + id,{
+        method:'POST'
+    })
+    .then(() => {
+        loadVideos('/videos/db');
     });
+
+}
+
+function loadVideos(url){
+
+    fetch(url)
+
+    .then(response => response.json())
+
+    .then(videos => {
+
+        let container =
+            document.getElementById("videoList");
+
+        container.innerHTML = "";
+
+        videos.reverse().forEach(video => {
+
+            let card =
+                document.createElement("div");
+
+            card.className =
+                "video-card";
+
+            let thumbnailUrl = "";
+
+            if(video.thumbnail){
+                thumbnailUrl =
+                "/videos/thumbnail/" +
+                encodeURIComponent(video.thumbnail);
+            }
+
+            card.innerHTML =
+
+            `
+            ${video.thumbnail ?
+            `<img
+                class="thumbnail"
+                src="${thumbnailUrl}">
+            `
+            : ""
+            }
+
+            <div class="title">
+                ${video.title || "Untitled Video"}
+            </div>
+
+            <div class="description">
+                ${video.description || ""}
+            </div>
+
+            <div class="views">
+                Views: ${video.views}
+            </div>
+
+            <div class="likes">
+                 Likes: ${video.likes}
+            </div>
+
+            <button onclick="
+            document.getElementById('player').src=
+            '/videos/watch/' +
+            encodeURIComponent('${video.filename}')
+            ">
+             Play Video
+            </button>
+
+            <button onclick="
+            likeVideo(${video.id})
+            ">
+             Like
+            </button>
+            `;
+
+            container.appendChild(card);
+
+        });
+
+    });
+
+}
+
+loadVideos('/videos/db');
+
+document
+.getElementById("searchBox")
+.addEventListener("keyup", function(){
+
+    let keyword = this.value;
+
+    if(keyword.trim() === ""){
+
+        loadVideos('/videos/db');
+        return;
+    }
+
+    loadVideos(
+        '/videos/search?keyword=' +
+        encodeURIComponent(keyword)
+    );
 
 });
 
