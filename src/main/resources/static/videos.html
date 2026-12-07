@@ -138,7 +138,16 @@
         <h3>Trending</h3>
         <h3>Movies</h3>
         <h3>Subscriptions</h3>
-
+        <h3>
+    <a
+        href="/channel.html?name=ZuberTech"
+        style="
+            color:white;
+            text-decoration:none;
+        ">
+        My Channel
+    </a>
+</h3>
     </div>
 
     <div class="main">
@@ -247,6 +256,24 @@ function loadVideos(url){
                 ${video.description}
             </div>
 
+            <div class="views">
+               Channel:
+
+<a
+href="/channel.html?name=${video.channelName}"
+style="
+color:#4da6ff;
+text-decoration:none;
+">
+${video.channelName}
+</a>
+            </div>
+            <div class="views">
+            Uploaded:
+            ${new Date(
+            video.uploadDate
+            ).toLocaleDateString()}
+            </div>
             <div class="views">
                 Views: ${video.views}
             </div>

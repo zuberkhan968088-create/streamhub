@@ -2,39 +2,90 @@
 <html>
 <head>
     <title>Register</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            background:#0f0f0f;
+            color:white;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            height:100vh;
+        }
+
+        .container{
+            background:#202020;
+            padding:30px;
+            border-radius:10px;
+            width:350px;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            margin-top:10px;
+            box-sizing:border-box;
+        }
+
+        button{
+            width:100%;
+            padding:10px;
+            margin-top:15px;
+            background:red;
+            border:none;
+            color:white;
+            cursor:pointer;
+            border-radius:5px;
+        }
+
+    </style>
+
 </head>
 <body>
 
-<h1>User Registration</h1>
+<div class="container">
 
-<form action="/users/register" method="post">
+    <h1>Register</h1>
 
-    <input
-            type="text"
-            name="name"
-            placeholder="Name">
+    <form action="/users/register" method="post">
 
-    <br><br>
+        <input
+                type="text"
+                name="name"
+                placeholder="Full Name"
+                required>
 
-    <input
-            type="email"
-            name="email"
-            placeholder="Email">
+        <input
+                type="text"
+                name="channelName"
+                placeholder="Channel Name"
+                required>
 
-    <br><br>
+        <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                required>
 
-    <input
-            type="password"
-            name="password"
-            placeholder="Password">
+        <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required>
 
-    <br><br>
+        <button type="submit">
+            Create Account
+        </button>
 
-    <button type="submit">
-        Register
-    </button>
+    </form>
 
-</form>
+</div>
 
 </body>
 </html>

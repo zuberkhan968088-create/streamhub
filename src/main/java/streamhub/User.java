@@ -16,6 +16,8 @@ public class User {
 
     private String password;
 
+    private String channelName;
+
     public Long getId() {
         return id;
     }
@@ -43,4 +45,11 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+    public String getChannelName() {
+    return channelName;
+}
+
+public void setChannelName(String channelName) {
+    this.channelName = channelName;
+}
 }

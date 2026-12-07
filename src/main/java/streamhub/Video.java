@@ -1,7 +1,7 @@
 package streamhub;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 
 @Entity
 @Table(name = "videos")
@@ -13,13 +13,26 @@ public class Video {
 
     private String title;
 
+    private String description;
+
     private String filename;
 
-    private LocalDateTime uploadDate =
-            LocalDateTime.now();
+    private String thumbnail;
+
+    private Long views = 0L;
+
+    private Long likes = 0L;
+
+    private String channelName;
+
+    private Timestamp uploadDate;
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getTitle() {
@@ -30,6 +43,14 @@ public class Video {
         this.title = title;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public String getFilename() {
         return filename;
     }
@@ -38,39 +59,43 @@ public class Video {
         this.filename = filename;
     }
 
-    public LocalDateTime getUploadDate() {
+    public String getThumbnail() {
+        return thumbnail;
+    }
+
+    public void setThumbnail(String thumbnail) {
+        this.thumbnail = thumbnail;
+    }
+
+    public Long getViews() {
+        return views;
+    }
+
+    public void setViews(Long views) {
+        this.views = views;
+    }
+
+    public Long getLikes() {
+        return likes;
+    }
+
+    public void setLikes(Long likes) {
+        this.likes = likes;
+    }
+
+    public String getChannelName() {
+        return channelName;
+    }
+
+    public void setChannelName(String channelName) {
+        this.channelName = channelName;
+    }
+
+    public Timestamp getUploadDate() {
         return uploadDate;
     }
-    private Long likes = 0L;
-    private Long views = 0L;
-    private String thumbnail;
-private String description;
-public String getDescription() {
-    return description;
-}
-public Long getLikes() {
-    return likes;
-}
 
-public void setLikes(Long likes) {
-    this.likes = likes;
-}
-public void setDescription(String description) {
-    this.description = description;
-}
-
-public Long getViews() {
-    return views;
-}
-
-public void setViews(Long views) {
-    this.views = views;
-}
-public String getThumbnail() {
-    return thumbnail;
-}
-
-public void setThumbnail(String thumbnail) {
-    this.thumbnail = thumbnail;
-}
+    public void setUploadDate(Timestamp uploadDate) {
+        this.uploadDate = uploadDate;
+    }
 }

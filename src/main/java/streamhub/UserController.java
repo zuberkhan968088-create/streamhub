@@ -15,13 +15,16 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<String> register(
+
             @RequestParam String name,
+            @RequestParam String channelName,
             @RequestParam String email,
             @RequestParam String password) {
 
         User user = new User();
 
         user.setName(name);
+        user.setChannelName(channelName);
         user.setEmail(email);
         user.setPassword(password);
 
@@ -31,30 +34,34 @@ public class UserController {
                 "User Registered Successfully"
         );
     }
+
     @PostMapping("/login")
-public ResponseEntity<String> login(
-        @RequestParam String email,
-        @RequestParam String password) {
+    public ResponseEntity<String> login(
 
-    User user =
-            userRepository
-                    .findByEmail(email)
-                    .orElse(null);
+            @RequestParam String email,
+            @RequestParam String password) {
 
-    if (user == null) {
+        User user =
+                userRepository
+                        .findByEmail(email)
+                        .orElse(null);
+
+        if (user == null) {
+
+            return ResponseEntity.ok(
+                    "User Not Found"
+            );
+        }
+
+        if (!user.getPassword().equals(password)) {
+
+            return ResponseEntity.ok(
+                    "Wrong Password"
+            );
+        }
+
         return ResponseEntity.ok(
-                "User Not Found"
+                "Login Successful"
         );
     }
-
-    if (!user.getPassword().equals(password)) {
-        return ResponseEntity.ok(
-                "Wrong Password"
-        );
-    }
-
-    return ResponseEntity.ok(
-            "Login Successful"
-    );
-}
 }

@@ -27,13 +27,12 @@ public class VideoUploadController {
     public ResponseEntity<String> uploadVideo(
 
             @RequestParam("title") String title,
+            @RequestParam("channelName") String channelName,
             @RequestParam("description") String description,
             @RequestParam("thumbnail") MultipartFile thumbnail,
             @RequestParam("file") MultipartFile file)
 
             throws IOException {
-
-        // Video folder
 
         File uploadDir = new File("uploads");
 
@@ -47,8 +46,6 @@ public class VideoUploadController {
                         + file.getOriginalFilename();
 
         file.transferTo(new File(filePath));
-
-        // Thumbnail folder
 
         File thumbnailDir = new File("thumbnails");
 
@@ -65,11 +62,15 @@ public class VideoUploadController {
                 new File(thumbnailPath)
         );
 
-        // Save in database
-
         Video video = new Video();
 
         video.setTitle(title);
+        video.setChannelName(channelName);
+        video.setUploadDate(
+        new java.sql.Timestamp(
+                System.currentTimeMillis()
+        )
+);
         video.setDescription(description);
         video.setFilename(file.getOriginalFilename());
         video.setThumbnail(
@@ -128,62 +129,75 @@ public class VideoUploadController {
                 )
                 .body(resource);
     }
+
     @GetMapping("/thumbnail/{fileName}")
-public ResponseEntity<Resource> getThumbnail(
-        @PathVariable String fileName)
-        throws Exception {
+    public ResponseEntity<Resource> getThumbnail(
+            @PathVariable String fileName)
+            throws Exception {
 
-    Path path =
-            Paths.get("thumbnails")
-                    .resolve(fileName);
+        Path path =
+                Paths.get("thumbnails")
+                        .resolve(fileName);
 
-    Resource resource =
-            new UrlResource(path.toUri());
+        Resource resource =
+                new UrlResource(
+                        path.toUri()
+                );
 
-    return ResponseEntity.ok()
-            .contentType(MediaType.IMAGE_JPEG)
-            .body(resource);
-}
-@PostMapping("/like/{id}")
-public ResponseEntity<String> likeVideo(
-        @PathVariable Long id) {
-
-    Video video =
-            videoRepository
-                    .findById(id)
-                    .orElse(null);
-
-    if(video == null){
-        return ResponseEntity.ok("Video Not Found");
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(resource);
     }
 
-    video.setLikes(
-            video.getLikes() + 1
-    );
+    @PostMapping("/like/{id}")
+    public ResponseEntity<String> likeVideo(
+            @PathVariable Long id) {
 
-    videoRepository.save(video);
+        Video video =
+                videoRepository
+                        .findById(id)
+                        .orElse(null);
 
-    return ResponseEntity.ok("Liked");
-}
-@PostMapping("/view/{id}")
-public ResponseEntity<String> addView(
-        @PathVariable Long id) {
+        if (video == null) {
+            return ResponseEntity.ok(
+                    "Video Not Found"
+            );
+        }
 
-    Video video =
-            videoRepository
-                    .findById(id)
-                    .orElse(null);
+        video.setLikes(
+                video.getLikes() + 1
+        );
 
-    if (video == null) {
-        return ResponseEntity.ok("Video Not Found");
+        videoRepository.save(video);
+
+        return ResponseEntity.ok(
+                "Liked"
+        );
     }
 
-    video.setViews(
-            video.getViews() + 1
-    );
+    @PostMapping("/view/{id}")
+    public ResponseEntity<String> addView(
+            @PathVariable Long id) {
 
-    videoRepository.save(video);
+        Video video =
+                videoRepository
+                        .findById(id)
+                        .orElse(null);
 
-    return ResponseEntity.ok("View Added");
-}
+        if (video == null) {
+            return ResponseEntity.ok(
+                    "Video Not Found"
+            );
+        }
+
+        video.setViews(
+                video.getViews() + 1
+        );
+
+        videoRepository.save(video);
+
+        return ResponseEntity.ok(
+                "View Added"
+        );
+    }
 }

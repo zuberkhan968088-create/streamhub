@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Channel</title>
+
+    <style>
+
+        body{
+            background:#0f0f0f;
+            color:white;
+            font-family:Arial;
+            padding:20px;
+        }
+
+        .stats{
+            background:#202020;
+            padding:15px;
+            border-radius:10px;
+            margin-bottom:20px;
+        }
+
+        .video-card{
+            background:#202020;
+            padding:15px;
+            margin-top:20px;
+            border-radius:10px;
+        }
+
+        img{
+            width:350px;
+            border-radius:10px;
+        }
+
+        h1{
+            margin-bottom:20px;
+        }
+
+        .subscribe-btn{
+            background:red;
+            color:white;
+            border:none;
+            padding:10px 20px;
+            border-radius:5px;
+            cursor:pointer;
+            margin-top:10px;
+            margin-bottom:10px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1 id="channelTitle">
+Loading Channel...
+</h1>
+
+<button
+id="subscribeBtn"
+class="subscribe-btn">
+Subscribe
+</button>
+
+<h3 id="subscriberCount">
+Subscribers: 0
+</h3>
+
+<div
+class="stats"
+id="stats">
+Loading stats...
+</div>
+
+<div id="videoList"></div>
+
+<script>
+
+const params =
+new URLSearchParams(
+window.location.search
+);
+
+const channelName =
+params.get("name");
+
+document.getElementById(
+"channelTitle"
+).innerHTML =
+channelName + " Channel";
+
+/* SUBSCRIBER COUNT */
+
+function loadSubscribers(){
+
+fetch(
+"/subscribers/" +
+channelName
+)
+
+.then(response =>
+response.text())
+
+.then(count => {
+
+    document.getElementById(
+    "subscriberCount"
+    ).innerHTML =
+
+    "Subscribers: " + count;
+
+});
+
+}
+
+loadSubscribers();
+
+/* SUBSCRIBE */
+
+document
+.getElementById(
+"subscribeBtn"
+)
+.addEventListener(
+"click",
+function(){
+
+    fetch(
+    "/subscribe/" +
+    channelName
+    )
+
+    .then(response =>
+    response.text())
+
+    .then(() => {
+
+        loadSubscribers();
+
+    });
+
+});
+
+/* CHANNEL STATS */
+
+fetch(
+"/channel-stats/" +
+channelName
+)
+
+.then(response =>
+response.json())
+
+.then(stats => {
+
+    document.getElementById(
+    "stats"
+    ).innerHTML =
+
+    `
+    <h3>
+    Videos: ${stats.totalVideos}
+    </h3>
+
+    <h3>
+    Views: ${stats.totalViews}
+    </h3>
+
+    <h3>
+    Likes: ${stats.totalLikes}
+    </h3>
+    `;
+
+});
+
+/* CHANNEL VIDEOS */
+
+fetch(
+"/videos/channel/" +
+channelName
+)
+
+.then(response =>
+response.json())
+
+.then(videos => {
+
+    let html = "";
+
+    videos.forEach(video => {
+
+        html += `
+        <div class="video-card">
+
+            <img
+            src="/videos/thumbnail/${video.thumbnail}">
+
+            <h2>
+            ${video.title}
+            </h2>
+
+            <p>
+            ${video.description}
+            </p>
+
+            <p>
+            Views: ${video.views}
+            </p>
+
+            <p>
+            Likes: ${video.likes}
+            </p>
+
+        </div>
+        `;
+    });
+
+    document.getElementById(
+    "videoList"
+    ).innerHTML = html;
+
+});
+
+</script>
+
+</body>
+</html>
