@@ -14,4 +14,5 @@ public interface VideoRepository
     List<Video> findByChannelName(
             String channelName
     );
+    List<Video> findAllByOrderByViewsDesc();
 }

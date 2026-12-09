@@ -62,4 +62,10 @@ public ChannelStats getChannelStats(
             totalLikes
     );
 }
+@GetMapping("/videos/trending")
+public List<Video> trendingVideos() {
+
+    return videoRepository
+            .findAllByOrderByViewsDesc();
+}
 }

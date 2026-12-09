@@ -34,10 +34,15 @@
         }
 
         .sidebar{
-            width:200px;
+            width:220px;
             background:#181818;
             height:100vh;
             padding:15px;
+        }
+
+        .sidebar a{
+            color:white;
+            text-decoration:none;
         }
 
         .main{
@@ -54,8 +59,6 @@
 
         .thumbnail{
             width:350px;
-            height:200px;
-            object-fit:cover;
             border-radius:10px;
             margin-bottom:10px;
         }
@@ -67,18 +70,16 @@
 
         .description{
             margin-top:10px;
-            color:#cccccc;
         }
 
         .views{
-            color:#aaaaaa;
-            margin-top:10px;
+            margin-top:8px;
+            color:#cccccc;
         }
 
         .likes{
+            margin-top:8px;
             color:#ff8080;
-            margin-top:10px;
-            font-weight:bold;
         }
 
         .comments{
@@ -89,9 +90,9 @@
         }
 
         .comment-input{
-            margin-top:10px;
             padding:8px;
             width:300px;
+            margin-top:10px;
         }
 
         button{
@@ -101,8 +102,8 @@
             background:red;
             color:white;
             border:none;
-            cursor:pointer;
             border-radius:5px;
+            cursor:pointer;
         }
 
         video{
@@ -112,7 +113,6 @@
         }
 
     </style>
-
 </head>
 
 <body>
@@ -135,19 +135,43 @@
     <div class="sidebar">
 
         <h3>Home</h3>
-        <h3>Trending</h3>
-        <h3>Movies</h3>
-        <h3>Subscriptions</h3>
-        <h3>
-    <a
-        href="/channel.html?name=ZuberTech"
-        style="
-            color:white;
-            text-decoration:none;
-        ">
-        My Channel
+
+      <h3>
+    <a href="#"
+       onclick="
+       loadVideos('/videos/trending');
+       return false;"
+       style="
+       color:white;
+       text-decoration:none;
+       ">
+       Trending
     </a>
 </h3>
+
+
+        <h3>Movies</h3>
+
+        <h3>Subscriptions</h3>
+        <h3>
+<a href="#"
+onclick="
+loadVideos('/watchlater');
+return false;
+"
+style="
+color:white;
+text-decoration:none;
+">
+Watch Later
+</a>
+</h3>
+        <h3>
+            <a href="/channel.html?name=ZuberTech">
+                My Channel
+            </a>
+        </h3>
+
     </div>
 
     <div class="main">
@@ -170,12 +194,57 @@ function likeVideo(id){
     fetch('/videos/like/' + id,{
         method:'POST'
     })
+
     .then(() => {
+
         loadVideos('/videos/db');
+
     });
 
 }
 
+function deleteVideo(id){
+
+    if(
+        !confirm(
+            "Delete this video?"
+        )
+    ){
+        return;
+    }
+
+    fetch(
+        '/videos/delete/' + id
+    )
+
+    .then(response =>
+        response.text()
+    )
+
+    .then(() => {
+
+        loadVideos('/videos/db');
+
+    });
+
+}
+function addToWatchLater(id){
+
+    fetch(
+        '/watchlater/add/' + id
+    )
+
+    .then(response =>
+        response.text()
+    )
+
+    .then(message => {
+
+        alert(message);
+
+    });
+
+}
 function addComment(videoId){
 
     let text =
@@ -189,13 +258,14 @@ function addComment(videoId){
 
     fetch(
         '/comments/add?videoId='
-        + videoId
-        + '&text='
-        + encodeURIComponent(text),
+        + videoId +
+        '&text=' +
+        encodeURIComponent(text),
         {
             method:'POST'
         }
     )
+
     .then(() => {
 
         loadVideos('/videos/db');
@@ -208,19 +278,25 @@ function loadVideos(url){
 
     fetch(url)
 
-    .then(response => response.json())
+    .then(response =>
+        response.json()
+    )
 
     .then(videos => {
 
         let container =
-            document.getElementById("videoList");
+            document.getElementById(
+                "videoList"
+            );
 
         container.innerHTML = "";
 
         videos.reverse().forEach(video => {
 
             let card =
-                document.createElement("div");
+                document.createElement(
+                    "div"
+                );
 
             card.className =
                 "video-card";
@@ -234,16 +310,18 @@ function loadVideos(url){
                     encodeURIComponent(
                         video.thumbnail
                     );
+
             }
 
             card.innerHTML =
 
             `
+
             ${video.thumbnail ?
 
             `<img
-                class="thumbnail"
-                src="${thumbnailUrl}">
+            class="thumbnail"
+            src="${thumbnailUrl}">
             `
 
             : ""}
@@ -257,29 +335,36 @@ function loadVideos(url){
             </div>
 
             <div class="views">
-               Channel:
+                Channel:
 
-<a
-href="/channel.html?name=${video.channelName}"
-style="
-color:#4da6ff;
-text-decoration:none;
-">
-${video.channelName}
-</a>
+                <a
+                href="/channel.html?name=${video.channelName}"
+                style="
+                color:#4da6ff;
+                text-decoration:none;
+                ">
+                ${video.channelName}
+                </a>
+
             </div>
+
             <div class="views">
-            Uploaded:
-            ${new Date(
-            video.uploadDate
-            ).toLocaleDateString()}
+                Uploaded:
+                ${video.uploadDate
+                    ? new Date(
+                        video.uploadDate
+                      ).toLocaleDateString()
+                    : "N/A"}
             </div>
+
             <div class="views">
-                Views: ${video.views}
+                Views:
+                ${video.views}
             </div>
 
             <div class="likes">
-                Likes: ${video.likes}
+                Likes:
+                ${video.likes}
             </div>
 
             <button onclick="
@@ -303,12 +388,22 @@ ${video.channelName}
             Like
             </button>
 
+            <button onclick="
+            deleteVideo(${video.id})
+            ">
+            Delete Video
+            </button>
+            <button onclick="
+addToWatchLater(${video.id})
+">
+Watch Later
+</button>
             <br>
 
             <input
-                class="comment-input"
-                id="comment-${video.id}"
-                placeholder="Write Comment">
+            class='comment-input'
+            id='comment-${video.id}'
+            placeholder='Write Comment'>
 
             <button onclick="
             addComment(${video.id})
@@ -317,14 +412,16 @@ ${video.channelName}
             </button>
 
             <div
-                class="comments"
-                id="comments-${video.id}">
-                Loading comments...
+            class="comments"
+            id="comments-${video.id}">
+            Loading comments...
             </div>
 
             `;
 
-            container.appendChild(card);
+            container.appendChild(
+                card
+            );
 
             fetch(
                 '/comments/' +
@@ -332,14 +429,16 @@ ${video.channelName}
             )
 
             .then(response =>
-                response.json())
+                response.json()
+            )
 
             .then(comments => {
 
                 let html =
                     "<h4>Comments</h4>";
 
-                comments.forEach(comment => {
+                comments.forEach(
+                    comment => {
 
                     html +=
                     "<p>" +
@@ -350,13 +449,15 @@ ${video.channelName}
 
                 let section =
                     document.getElementById(
-                    "comments-" +
-                    video.id
+                        "comments-" +
+                        video.id
                     );
 
                 if(section){
+
                     section.innerHTML =
                         html;
+
                 }
 
             });
@@ -378,23 +479,18 @@ function(){
     let keyword =
         this.value;
 
-    if(keyword.trim()
-        === ""){
+    if(keyword.trim() === ""){
 
-        loadVideos(
-        '/videos/db');
+        loadVideos('/videos/db');
 
         return;
     }
 
     loadVideos(
-
         '/videos/search?keyword=' +
-
         encodeURIComponent(
             keyword
         )
-
     );
 
 });

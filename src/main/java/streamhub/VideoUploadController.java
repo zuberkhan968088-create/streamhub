@@ -200,4 +200,26 @@ public class VideoUploadController {
                 "View Added"
         );
     }
+    @GetMapping("/delete/{id}")
+public ResponseEntity<String> deleteVideo(
+        @PathVariable Long id) {
+
+    Video video =
+            videoRepository
+                    .findById(id)
+                    .orElse(null);
+
+    if (video == null) {
+
+        return ResponseEntity.ok(
+                "Video Not Found"
+        );
+    }
+
+    videoRepository.deleteById(id);
+
+    return ResponseEntity.ok(
+            "Video Deleted"
+    );
+}
 }
